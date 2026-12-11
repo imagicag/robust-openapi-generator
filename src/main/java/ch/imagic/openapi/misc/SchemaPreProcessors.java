@@ -25,6 +25,7 @@ public class SchemaPreProcessors {
         ensureOpIds(context);
         moveRequestBodies(context);
         moveResponseBodies(context);
+        sortParameters(context);
         moveParameters(context);
         moveHeader(context);
         moveHeaderSchemas(context);
@@ -761,6 +762,42 @@ public class SchemaPreProcessors {
             SchemaModel link = new SchemaModel();
             link.set$ref("#/components/responses/" + id);
             model.setSchema(link);
+        }
+    }
+
+    /**
+     * Sorts the parameters of every operation by name and location.
+     * The order of the parameters has no meaning in openapi, sorting them ensures
+     * that the generated code does not depend on the order in which the parameters appear in the schema.
+     */
+    public static void sortParameters(GenerationContext context) {
+        Comparator<ParameterModel> comparator = Comparator
+                .comparing(ParameterModel::getName, Comparator.nullsFirst(Comparator.naturalOrder()))
+                .thenComparing(ParameterModel::getIn, Comparator.nullsFirst(Comparator.naturalOrder()));
+
+        for (Map.Entry<String, Map<String, PathModel>> e : context.getModel().getPaths().entrySet()) {
+            for (Map.Entry<String, PathModel> p : e.getValue().entrySet()) {
+                ParameterModel[] parameters = p.getValue().getParameters();
+                if (parameters == null || parameters.length < 2) {
+                    continue;
+                }
+
+                Map<ParameterModel, ParameterModel> resolved = new IdentityHashMap<>();
+                for (ParameterModel parameter : parameters) {
+                    if (parameter.get$ref() == null) {
+                        resolved.put(parameter, parameter);
+                        continue;
+                    }
+
+                    ParameterModel target = context.findParameter(parameter.get$ref());
+                    if (target == null) {
+                        throw new IllegalArgumentException("Invalid parameter schema reference " + parameter.get$ref());
+                    }
+                    resolved.put(parameter, target);
+                }
+
+                Arrays.sort(parameters, (a, b) -> comparator.compare(resolved.get(a), resolved.get(b)));
+            }
         }
     }
 

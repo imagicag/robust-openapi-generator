@@ -26,6 +26,13 @@ public interface Response {
 
     Map<String, List<String>> getRawHeaders();
 
+    /**
+     * This method always throws the response as an exception. It doesnt return, it always throws.
+     * If this response contains binary data that is not yet received,
+     * then that data may be truncated by this call and the binary stream will always be closed.
+     */
+    ApiException throwIt() throws ApiException;
+
     @FunctionalInterface
     interface ResponseMapper<R extends Response, T, E extends Throwable> {
         T map(R response) throws E;

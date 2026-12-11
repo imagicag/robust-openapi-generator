@@ -348,6 +348,7 @@
       "delete": {
         "description": "deletes a single pet based on the ID supplied",
         "operationId": "deletePet",
+        "tags": ["Pet"],
         "parameters": [
           {
             "name": "id",

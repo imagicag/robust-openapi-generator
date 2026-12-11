@@ -736,6 +736,7 @@ public class ResponseModelGenerator {
                     " * If this response contains binary data that is not yet received, ",
                  " * then that data may be truncated by this call and the binary stream will always be closed.");
         ctx.push(clazz, " */");
+        ctx.push(clazz, "@Override");
         ctx.push(clazz, "public "+ ctx.qualifyCommonApiClass("ApiException") +" throwIt() throws " + ctx.qualifyCommonApiClass("ApiException") + " {");
         ctx.addIndent(clazz);
         ctx.push(clazz, "throw new " + ctx.qualifyCommonApiClass("ApiException") + "(\"" + model.getOperationId() + "\", statusCode, headers, body);");

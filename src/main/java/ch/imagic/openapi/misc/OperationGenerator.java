@@ -350,7 +350,7 @@ public class OperationGenerator {
                 String interfaceName = Util.capitalize(Util.mangleName(tag)) + ctx.getTagSuffix();
                 String iface = ctx.qualifyTagInterfaceClass(interfaceName);
                 ctx.push(iface, "");
-                Util.pushJavaDoc(ctx, interfaceName, model.getDescription());
+                Util.pushJavaDoc(ctx, iface, model.getDescription());
                 ctx.push(iface, responseClassName + " " + methodNameToGenerate + "(" + requestParameterClass + " param) throws " + ctx.qualifyCommonApiClass("ApiException") + ctx.getOperationInterfaceSuffix()+ ";");
             }
         } else {

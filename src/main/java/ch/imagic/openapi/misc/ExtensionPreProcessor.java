@@ -127,6 +127,9 @@ public class ExtensionPreProcessor {
                     }
 
                     for (PathSchemaModel psm : extensionResponse.getContent().values()) {
+                        if (psm.getSchema() == null) {
+                            continue;
+                        }
                         Set<String> types = Util.getContainingTypeModelNames(extension, psm.getSchema(), null);
                         if (!compatibleModels.containsAll(types)) {
                             extension.addExtensionOperation(extModel.getOperationId());
